@@ -90,13 +90,15 @@ class LoginController
             return $this->resolveRedirect('bifrost.redirects.after_login');
         }
 
-        $intended = $request->input('intended', config('bifrost.service.intended', 'login'));
+        // Ignore invalid values (e.g. crafted query strings) and fall back to the configured default
+        $intended = $request->input('intended');
+        $intended = is_string($intended) ? Intended::tryFrom($intended) : null;
 
         /** @var \EtsvThor\BifrostBridge\BifrostSocialiteProvider $bifrost */
         $bifrost = Socialite::driver('bifrost');
 
         return $bifrost
-            ->intended(Intended::from($intended))
+            ->intended($intended)
             ->redirect();
     }
 
